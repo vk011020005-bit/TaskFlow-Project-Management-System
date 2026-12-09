@@ -1,0 +1,114 @@
+﻿{% extends "base.html" %}
+
+{% block title %}TaskFlow | Home{% endblock %}
+
+{% block extra_css %}
+<style>
+    .home-page {
+        color: #263238;
+    }
+
+    .home-page .hero {
+        text-align: center;
+        padding: 100px 20px;
+        min-height: 65vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .home-page .hero h1 {
+        font-size: 38px;
+        margin-bottom: 20px;
+        color: #172554;
+    }
+
+    .home-page .hero p {
+        color: #667085;
+        font-size: 17px;
+        line-height: 1.7;
+        margin-bottom: 30px;
+        max-width: 650px;
+    }
+
+    .home-page .btn {
+        display: inline-block;
+        background: #2878c8;
+        color: white;
+        padding: 12px 25px;
+        text-decoration: none;
+        border-radius: 7px;
+        margin: 5px;
+        font-weight: bold;
+        transition: background 0.2s;
+    }
+
+    .home-page .btn:hover {
+        background: #1d4ed8;
+    }
+
+    .home-page .btn-secondary {
+        background: #172554;
+    }
+
+    .home-page .btn-secondary:hover {
+        background: #263746;
+    }
+
+    .home-page .home-footer {
+        text-align: center;
+        padding: 20px;
+        color: #777;
+    }
+
+    @media(max-width: 600px) {
+        .home-page .hero {
+            padding: 65px 15px;
+        }
+
+        .home-page .hero h1 {
+            font-size: 29px;
+        }
+
+        .home-page .hero p {
+            font-size: 15px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="home-page">
+
+    <section class="hero">
+        <h1>Manage Your Projects Easily</h1>
+
+        <p>
+            Organize projects, assign tasks and track your team's progress
+            from one place.
+        </p>
+
+        {% if user.is_authenticated %}
+            <a href="{% url 'dashboard' %}" class="btn">
+                Go to Dashboard
+            </a>
+            <a href="{% url 'project_list' %}" class="btn btn-secondary">
+                View Projects
+            </a>
+        {% else %}
+            <a href="{% url 'login' %}" class="btn">
+                Get Started
+            </a>
+            <a href="{% url 'register' %}" class="btn btn-secondary">
+                Create Account
+            </a>
+        {% endif %}
+    </section>
+
+    <footer class="home-footer">
+        <p>Project & Task Management System</p>
+    </footer>
+
+</div>
+{% endblock %}

@@ -1,0 +1,158 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Create Task | TaskFlow{% endblock %}
+
+{% block extra_css %}
+<style>
+    .create-task-container {
+        max-width: 700px;
+        margin: 35px auto;
+        padding: 30px;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+    }
+
+    .create-task-container h1 {
+        color: #172554;
+        margin-top: 0;
+        margin-bottom: 25px;
+    }
+
+    .task-form label {
+        display: block;
+        margin-bottom: 7px;
+        color: #374151;
+        font-weight: bold;
+    }
+
+    .task-form input,
+    .task-form textarea,
+    .task-form select {
+        width: 100%;
+        padding: 11px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        margin-bottom: 18px;
+        font-size: 15px;
+        box-sizing: border-box;
+    }
+
+    .task-form textarea {
+        min-height: 110px;
+        resize: vertical;
+    }
+
+    .task-form input:focus,
+    .task-form textarea:focus,
+    .task-form select:focus {
+        outline: none;
+        border-color: #2563eb;
+    }
+
+    .task-form button,
+    .back-link {
+        display: inline-block;
+        padding: 11px 20px;
+        border: none;
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 14px;
+        cursor: pointer;
+    }
+
+    .task-form button {
+        background: #2563eb;
+        color: white;
+    }
+
+    .task-form button:hover {
+        background: #1d4ed8;
+    }
+
+    .back-link {
+        background: #6b7280;
+        color: white;
+        margin-left: 8px;
+    }
+
+    .back-link:hover {
+        background: #4b5563;
+    }
+
+    @media (max-width: 600px) {
+        .create-task-container {
+            padding: 20px;
+            margin: 15px auto;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="create-task-container">
+
+    <h1>Create New Task</h1>
+
+    <form method="POST" class="task-form">
+        {% csrf_token %}
+
+        <label>Task Title:</label>
+        <input type="text" name="title" required>
+
+        <label>Description:</label>
+        <textarea name="description" required></textarea>
+
+        <label>Select Project:</label>
+        <select name="project" required>
+            <option value="">-- Select Project --</option>
+
+            {% for project in projects %}
+                <option value="{{ project.id }}">
+                    {{ project.name }}
+                </option>
+            {% empty %}
+                <option value="">No projects available</option>
+            {% endfor %}
+        </select>
+
+        <label>Assign To:</label>
+        <select name="assigned_to" required>
+            <option value="">-- Select User --</option>
+
+            {% for user in users %}
+                <option value="{{ user.id }}">
+                    {{ user.username }} ({{ user.email }})
+                </option>
+            {% empty %}
+                <option value="">No users available</option>
+            {% endfor %}
+        </select>
+
+        <label>Due Date:</label>
+        <input type="date" name="due_date" required>
+
+        <label>Status:</label>
+        <select name="status">
+            <option value="PENDING">Pending</option>
+            <option value="IN_PROGRESS">In Progress</option>
+            <option value="COMPLETED">Completed</option>
+        </select>
+
+        <label>Task Priority:</label>
+        <select name="priority" required>
+            <option value="HIGH">High</option>
+            <option value="MEDIUM" selected>Medium</option>
+            <option value="LOW">Low</option>
+        </select>
+
+        <button type="submit">Create Task</button>
+
+        <a href="{% url 'task_list' %}" class="back-link">
+            Back to Tasks
+        </a>
+
+    </form>
+
+</div>
+{% endblock %}

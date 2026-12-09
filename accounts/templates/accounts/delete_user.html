@@ -1,0 +1,90 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Delete User | TaskFlow{% endblock %}
+
+{% block extra_css %}
+<style>
+    .delete-user-container {
+        max-width: 550px;
+        margin: 65px auto;
+        background: white;
+        padding: 35px;
+        border-radius: 10px;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+        text-align: center;
+    }
+
+    .delete-user-container h2 {
+        color: #dc3545;
+        margin-bottom: 18px;
+    }
+
+    .delete-user-container p {
+        color: #555;
+        line-height: 1.6;
+    }
+
+    .delete-user-container .username {
+        color: #263b80;
+        font-weight: bold;
+    }
+
+    .delete-user-container button,
+    .delete-user-container .cancel-btn {
+        display: inline-block;
+        padding: 11px 22px;
+        border: none;
+        border-radius: 5px;
+        text-decoration: none;
+        font-size: 15px;
+        cursor: pointer;
+        margin: 10px 5px 0;
+    }
+
+    .delete-user-container button {
+        background: #dc3545;
+        color: white;
+    }
+
+    .delete-user-container button:hover {
+        background: #b02a37;
+    }
+
+    .delete-user-container .cancel-btn {
+        background: #6c757d;
+        color: white;
+    }
+
+    .delete-user-container .cancel-btn:hover {
+        background: #565e64;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="delete-user-container">
+
+    <h2>Delete User?</h2>
+
+    <p>
+        Are you sure you want to delete
+        <span class="username">{{ selected_user.username }}</span>?
+    </p>
+
+    <p>
+        This action cannot be undone. The user's account and associated
+        data may also be affected.
+    </p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <button type="submit">Yes, Delete User</button>
+
+        <a href="{% url 'user_detail' selected_user.id %}" class="cancel-btn">
+            Cancel
+        </a>
+    </form>
+
+</div>
+{% endblock %}

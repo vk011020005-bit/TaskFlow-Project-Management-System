@@ -1,0 +1,14 @@
+.env
+*.sqlite3
+__pycache__/
+*.py[cod]
+media/
+venv/
+.venv/
+
+.vscode/
+.idea/
+staticfiles/
+
+desktop.ini
+views_backup.txt

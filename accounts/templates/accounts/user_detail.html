@@ -1,0 +1,433 @@
+﻿{% extends "base.html" %}
+
+{% block title %}User Details - TaskFlow{% endblock %}
+
+{% block extra_css %}
+<style>
+    .user-detail-page {
+        max-width: 750px;
+        margin: 20px auto;
+        color: #1e293b;
+    }
+
+    .user-detail-page .header {
+        margin-bottom: 25px;
+    }
+
+    .user-detail-page .header h1 {
+        font-size: 28px;
+        margin-bottom: 8px;
+    }
+
+    .user-detail-page .header p {
+        color: #64748b;
+    }
+
+    .user-detail-page .user-card {
+        background: white;
+        padding: 35px;
+        border-radius: 15px;
+        box-shadow: 0 5px 25px rgba(0,0,0,0.06);
+    }
+
+    .user-detail-page .user-top {
+        text-align: center;
+        padding-bottom: 25px;
+        border-bottom: 1px solid #e2e8f0;
+        margin-bottom: 25px;
+    }
+
+    .user-detail-page .avatar {
+        width: 110px;
+        height: 110px;
+        border-radius: 50%;
+        background: #2563eb;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 35px;
+        font-weight: bold;
+        margin: 0 auto 15px;
+        object-fit: cover;
+        border: 4px solid #dbeafe;
+    }
+
+    .user-detail-page .user-top h2 {
+        font-size: 23px;
+        margin-bottom: 7px;
+    }
+
+    .user-detail-page .user-top p {
+        color: #64748b;
+    }
+
+    .user-detail-page .details h3 {
+        margin-bottom: 15px;
+    }
+
+    .user-detail-page .detail-row {
+        padding: 14px 0;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .user-detail-page .detail-row:last-child {
+        border-bottom: none;
+    }
+
+    .user-detail-page .detail-row span {
+        display: block;
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 7px;
+    }
+
+    .user-detail-page .detail-row strong {
+        font-size: 15px;
+        overflow-wrap: anywhere;
+    }
+
+    .user-detail-page .status {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        background: #dcfce7;
+        color: #166534;
+        font-size: 13px;
+    }
+
+    .user-detail-page .inactive {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .user-detail-page .role-section {
+        margin-top: 30px;
+        padding: 22px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+    }
+
+    .user-detail-page .role-section h3 {
+        margin-bottom: 10px;
+    }
+
+    .user-detail-page .role-section p {
+        color: #64748b;
+        font-size: 14px;
+        margin-bottom: 15px;
+    }
+
+    .user-detail-page .role-section label {
+        display: block;
+        font-weight: bold;
+        margin-bottom: 8px;
+    }
+
+    .user-detail-page .role-section select {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        font-size: 15px;
+        margin-bottom: 15px;
+        background: white;
+    }
+
+    .user-detail-page .update-btn {
+        padding: 12px 20px;
+        border: none;
+        border-radius: 7px;
+        background: #0f766e;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+        font-size: 14px;
+    }
+
+    .user-detail-page .update-btn:hover {
+        background: #115e59;
+    }
+
+    .user-detail-page .messages {
+        margin-bottom: 20px;
+    }
+
+    .user-detail-page .message {
+        padding: 12px 15px;
+        margin-bottom: 10px;
+        border-radius: 7px;
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .user-detail-page .message.error {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .user-detail-page .protected-note {
+        margin-top: 15px;
+        color: #64748b;
+        font-size: 13px;
+    }
+
+    .user-detail-page .actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 25px;
+    }
+
+    .user-detail-page .btn {
+        display: inline-block;
+        text-decoration: none;
+        padding: 12px 20px;
+        border-radius: 7px;
+        background: #2563eb;
+        color: white;
+        font-weight: bold;
+        border: none;
+        cursor: pointer;
+        font-size: 14px;
+    }
+
+    .user-detail-page .btn-secondary {
+        background: #64748b;
+    }
+
+    .user-detail-page .btn-delete,
+    .user-detail-page .btn-deactivate {
+        background: #dc3545;
+    }
+
+    .user-detail-page .btn-delete:hover,
+    .user-detail-page .btn-deactivate:hover {
+        background: #b02a37;
+    }
+
+    .user-detail-page .btn-activate {
+        background: #16a34a;
+    }
+
+    .user-detail-page .btn-activate:hover {
+        background: #15803d;
+    }
+
+    @media (max-width: 600px) {
+        .user-detail-page .user-card {
+            padding: 22px;
+        }
+
+        .user-detail-page .header h1 {
+            font-size: 24px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="user-detail-page">
+
+    <div class="header">
+        <h1>User Details</h1>
+        <p>Complete account information.</p>
+    </div>
+
+    <div class="user-card">
+
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="message {% if message.tags == 'error' %}error{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="user-top">
+
+            {% if selected_user.profile_picture %}
+                <img
+                    src="{{ selected_user.profile_picture.url }}"
+                    alt="{{ selected_user.username }} Profile Picture"
+                    class="avatar"
+                >
+            {% else %}
+                <div class="avatar">
+                    {{ selected_user.username|first|upper }}
+                </div>
+            {% endif %}
+
+            <h2>
+                {{ selected_user.get_full_name|default:selected_user.username }}
+            </h2>
+
+            <p>{{ selected_user.get_role_display }}</p>
+
+        </div>
+
+        <div class="details">
+
+            <h3>Account Information</h3>
+
+            <div class="detail-row">
+                <span>User ID</span>
+                <strong>{{ selected_user.id }}</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Username</span>
+                <strong>{{ selected_user.username }}</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Email Address</span>
+                <strong>{{ selected_user.email|default:"Not provided" }}</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>First Name</span>
+                <strong>{{ selected_user.first_name|default:"Not provided" }}</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Last Name</span>
+                <strong>{{ selected_user.last_name|default:"Not provided" }}</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Account Role</span>
+                <strong>{{ selected_user.get_role_display }}</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Date Joined</span>
+                <strong>{{ selected_user.date_joined|date:"d M Y" }}</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Last Login</span>
+                <strong>
+                    {{ selected_user.last_login|date:"d M Y, h:i A"|default:"Never logged in" }}
+                </strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Account Status</span>
+
+                {% if selected_user.is_active %}
+                    <strong class="status">Active</strong>
+                {% else %}
+                    <strong class="status inactive">Inactive</strong>
+                {% endif %}
+            </div>
+
+            <div class="detail-row">
+                <span>Staff Status</span>
+
+                {% if selected_user.is_staff %}
+                    <strong>Yes</strong>
+                {% else %}
+                    <strong>No</strong>
+                {% endif %}
+            </div>
+
+        </div>
+
+        {% if not selected_user.is_superuser and selected_user.id != request.user.id %}
+
+            <div class="role-section">
+
+                <h3>Account Status Management</h3>
+
+                <p>Activate or deactivate this user's account.</p>
+
+                <form method="POST"
+                      action="{% url 'toggle_user_status' selected_user.id %}"
+                      onsubmit="return confirm('Are you sure you want to change this account status?');">
+
+                    {% csrf_token %}
+
+                    {% if selected_user.is_active %}
+                        <button type="submit" class="btn btn-deactivate">
+                            Deactivate Account
+                        </button>
+                    {% else %}
+                        <button type="submit" class="btn btn-activate">
+                            Activate Account
+                        </button>
+                    {% endif %}
+
+                </form>
+
+            </div>
+
+            <div class="role-section">
+
+                <h3>Change User Role</h3>
+
+                <p>Select a new role for this user.</p>
+
+                <form method="POST" action="{% url 'change_user_role' selected_user.id %}">
+                    {% csrf_token %}
+
+                    <label for="role">Select Role</label>
+
+                    <select name="role" id="role" required>
+                        <option value="TEAM_MEMBER"
+                            {% if selected_user.role == 'TEAM_MEMBER' %}selected{% endif %}>
+                            Team Member
+                        </option>
+
+                        <option value="PROJECT_MANAGER"
+                            {% if selected_user.role == 'PROJECT_MANAGER' %}selected{% endif %}>
+                            Project Manager
+                        </option>
+
+                        <option value="ADMIN"
+                            {% if selected_user.role == 'ADMIN' %}selected{% endif %}>
+                            Admin
+                        </option>
+                    </select>
+
+                    <button type="submit" class="update-btn">
+                        Update Role
+                    </button>
+
+                </form>
+
+            </div>
+
+            <div class="actions">
+                <a href="{% url 'delete_user' selected_user.id %}" class="btn btn-delete">
+                    Delete User
+                </a>
+            </div>
+
+        {% else %}
+
+            <p class="protected-note">
+                Role changes, account status changes and deletion are disabled for your own account or a superuser account.
+            </p>
+
+        {% endif %}
+
+        <div class="actions">
+
+            <a href="{% url 'user_list' %}" class="btn">
+                Back to Users
+            </a>
+
+            <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+                Dashboard
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

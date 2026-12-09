@@ -1,0 +1,120 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Delete Task | TaskFlow{% endblock %}
+
+{% block extra_css %}
+<style>
+    .delete-task-container {
+        max-width: 650px;
+        margin: 40px auto;
+        padding: 30px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        text-align: center;
+    }
+
+    .delete-task-container h1 {
+        color: #b91c1c;
+        margin-top: 0;
+    }
+
+    .warning-text {
+        color: #4b5563;
+        margin: 20px 0;
+    }
+
+    .task-details {
+        background: #f9fafb;
+        padding: 18px;
+        border-radius: 8px;
+        margin: 20px 0;
+        text-align: left;
+    }
+
+    .task-details h3 {
+        color: #172554;
+        margin-top: 0;
+    }
+
+    .task-details p {
+        color: #4b5563;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+    }
+
+    .btn-delete {
+        background: #dc2626;
+        color: white;
+        border: none;
+        padding: 11px 20px;
+        border-radius: 7px;
+        font-size: 15px;
+        font-weight: bold;
+        cursor: pointer;
+        margin: 5px;
+    }
+
+    .btn-delete:hover {
+        background: #b91c1c;
+    }
+
+    .btn-cancel {
+        display: inline-block;
+        background: #e5e7eb;
+        color: #1f2937;
+        padding: 11px 20px;
+        border-radius: 7px;
+        text-decoration: none;
+        font-weight: bold;
+        margin: 5px;
+    }
+
+    .btn-cancel:hover {
+        background: #d1d5db;
+    }
+
+    @media (max-width: 600px) {
+        .delete-task-container {
+            padding: 20px;
+            margin: 15px auto;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="delete-task-container">
+
+    <h1>Delete Task?</h1>
+
+    <hr>
+
+    <h3 class="warning-text">
+        Are you sure you want to delete this task?
+    </h3>
+
+    <div class="task-details">
+        <h3>{{ task.title }}</h3>
+
+        <p>{{ task.description }}</p>
+
+        <p><strong>Project:</strong> {{ task.project.name }}</p>
+
+        <p><strong>Status:</strong> {{ task.get_status_display }}</p>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <button type="submit" class="btn-delete">
+            Yes, Delete Task
+        </button>
+
+        <a href="{% url 'task_list' %}" class="btn-cancel">
+            Cancel
+        </a>
+    </form>
+
+</div>
+{% endblock %}

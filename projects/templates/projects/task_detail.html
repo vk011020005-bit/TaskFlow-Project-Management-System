@@ -1,0 +1,272 @@
+﻿
+{% extends "base.html" %}
+
+{% block title %}Task Details | TaskFlow{% endblock %}
+
+{% block extra_css %}
+<style>
+    .detail-container {
+        max-width: 1000px;
+        margin: auto;
+    }
+
+    .page-heading {
+        color: #263b80;
+        margin-bottom: 20px;
+    }
+
+    .section-card {
+        background: white;
+        padding: 22px;
+        border-radius: 10px;
+        margin-bottom: 22px;
+        box-shadow: 0 2px 8px #00000010;
+    }
+
+    .section-card h2 {
+        color: #263b80;
+        margin-top: 0;
+    }
+
+    .task-title {
+        font-size: 25px;
+        color: #263b80;
+        margin-bottom: 20px;
+    }
+
+    .info-row {
+        padding: 11px 0;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .info-row:last-child {
+        border-bottom: none;
+    }
+
+    .form-control {
+        width: 100%;
+        max-width: 100%;
+        padding: 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        font-size: 14px;
+        margin-top: 8px;
+    }
+
+    textarea.form-control {
+        resize: vertical;
+    }
+
+    .btn {
+        display: inline-block;
+        padding: 10px 17px;
+        border: none;
+        border-radius: 6px;
+        color: white;
+        text-decoration: none;
+        cursor: pointer;
+        font-size: 14px;
+        margin-top: 10px;
+    }
+
+    .btn-primary { background: #263b80; }
+    .btn-success { background: #15803d; }
+    .btn-secondary { background: #64748b; }
+
+    .btn:hover {
+        opacity: 0.9;
+    }
+
+    .item-card {
+        padding: 15px 0;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .item-card:last-child {
+        border-bottom: none;
+    }
+
+    .muted {
+        color: #64748b;
+        font-size: 13px;
+    }
+
+    .empty {
+        color: #64748b;
+        padding: 12px 0;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    @media (max-width: 600px) {
+        .section-card {
+            padding: 16px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="detail-container">
+
+    <h1 class="page-heading">Task Details</h1>
+
+    <div class="section-card">
+        <h2 class="task-title">{{ task.title }}</h2>
+
+        <div class="info-row">
+            <strong>Description:</strong>
+            <p>{{ task.description|default:"No description provided." }}</p>
+        </div>
+
+        <div class="info-row">
+            <strong>Project:</strong> {{ task.project.name }}
+        </div>
+
+        <div class="info-row">
+            <strong>Assigned To:</strong> {{ task.assigned_to.username }}
+        </div>
+
+        <div class="info-row">
+            <strong>Status:</strong> {{ task.get_status_display }}
+        </div>
+
+        <div class="info-row">
+            <strong>Priority:</strong>
+            {% if task.priority == 'HIGH' %}
+                🔴 High
+            {% elif task.priority == 'MEDIUM' %}
+                🟡 Medium
+            {% else %}
+                🟢 Low
+            {% endif %}
+        </div>
+
+        <div class="info-row">
+            <strong>Due Date:</strong> {{ task.due_date }}
+        </div>
+
+        <div class="info-row">
+            <strong>Created At:</strong> {{ task.created_at }}
+        </div>
+    </div>
+
+    <div class="section-card">
+        <h2>Task Attachments</h2>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <input type="file" name="file" class="form-control" required>
+
+            <button type="submit" name="upload_attachment"
+                    class="btn btn-primary">
+                Upload File
+            </button>
+        </form>
+
+        <hr>
+
+        <h3>Uploaded Files</h3>
+
+        {% for attachment in attachments %}
+            <div class="item-card">
+                <strong>{{ attachment.file.name }}</strong>
+
+                <p class="muted">
+                    Uploaded by: {{ attachment.uploaded_by.username }}
+                    <br>
+                    Date: {{ attachment.uploaded_at }}
+                </p>
+
+                <a href="{{ attachment.file.url }}" target="_blank">
+                    Open / Download File
+                </a>
+            </div>
+        {% empty %}
+            <p class="empty">No files uploaded yet.</p>
+        {% endfor %}
+    </div>
+
+    <div class="section-card">
+        <h2>Task Comments</h2>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <label for="comment"><strong>Write a Comment:</strong></label>
+
+            <textarea
+                name="comment"
+                id="comment"
+                rows="4"
+                class="form-control"
+                placeholder="Enter your comment here..."
+                required
+            ></textarea>
+
+            <button type="submit" class="btn btn-success">
+                Add Comment
+            </button>
+        </form>
+
+        <hr>
+
+        <h3>All Comments</h3>
+
+        {% for comment in comments %}
+            <div class="item-card">
+                <strong>{{ comment.user.username }}</strong>
+                <p>{{ comment.comment }}</p>
+                <small class="muted">{{ comment.created_at }}</small>
+            </div>
+        {% empty %}
+            <p class="empty">
+                No comments yet. Be the first to comment!
+            </p>
+        {% endfor %}
+    </div>
+
+    <div class="section-card">
+        <h2>Activity History</h2>
+
+        {% for activity in activities %}
+            <div class="item-card">
+                <strong>
+                    {{ activity.get_action_display|default:activity.action }}
+                </strong>
+
+                <p>{{ activity.description }}</p>
+
+                <small class="muted">
+                    By: {{ activity.user.username }}
+                    <br>
+                    Date: {{ activity.created_at }}
+                </small>
+            </div>
+        {% empty %}
+            <p class="empty">No activity recorded yet.</p>
+        {% endfor %}
+    </div>
+
+    <div class="action-buttons">
+
+        {% if request.user.is_superuser or request.user.role == 'ADMIN' or request.user.role == 'PROJECT_MANAGER' %}
+            <a href="{% url 'edit_task' task.id %}"
+               class="btn btn-primary">
+                Edit Task
+            </a>
+        {% endif %}
+
+        <a href="{% url 'task_list' %}"
+           class="btn btn-secondary">
+            Back to Tasks
+        </a>
+    </div>
+
+</div>
+{% endblock %}

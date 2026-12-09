@@ -1,0 +1,331 @@
+﻿
+{% extends "base.html" %}
+
+{% block title %}Project Progress Report | TaskFlow{% endblock %}
+
+{% block extra_css %}
+<style>
+    .report-container {
+        max-width: 1100px;
+        margin: 10px auto;
+    }
+
+    .report-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 25px;
+    }
+
+    .report-header h1 {
+        font-size: 27px;
+        margin-bottom: 8px;
+        color: #172554;
+    }
+
+    .subtitle {
+        color: #64748b;
+        font-size: 14px;
+    }
+
+    .header-buttons {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .back-btn, .download-btn {
+        color: white;
+        padding: 11px 18px;
+        border-radius: 7px;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 14px;
+    }
+
+    .back-btn {
+        background: #2563eb;
+    }
+
+    .download-btn {
+        background: #16a34a;
+    }
+
+    .back-btn:hover {
+        background: #1d4ed8;
+    }
+
+    .download-btn:hover {
+        background: #15803d;
+    }
+
+    .card {
+        background: white;
+        padding: 22px;
+        border-radius: 12px;
+        margin-bottom: 22px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+    .project-info p {
+        margin-top: 12px;
+        color: #475569;
+        line-height: 1.5;
+    }
+
+    .stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 15px;
+        margin-bottom: 22px;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 22px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+    .stat-card h3 {
+        font-size: 14px;
+        color: #64748b;
+        margin-bottom: 12px;
+    }
+
+    .stat-card h2 {
+        font-size: 28px;
+    }
+
+    .blue { color: #2563eb; }
+    .green { color: #16a34a; }
+    .orange { color: #ea580c; }
+    .purple { color: #9333ea; }
+
+    .progress-section h2 {
+        margin-bottom: 15px;
+        font-size: 19px;
+    }
+
+    .progress-info {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        font-weight: bold;
+    }
+
+    .progress-bar {
+        width: 100%;
+        height: 17px;
+        accent-color: #16a34a;
+    }
+
+    .table-wrapper {
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 650px;
+    }
+
+    th, td {
+        padding: 14px;
+        text-align: left;
+        border-bottom: 1px solid #e2e8f0;
+        font-size: 14px;
+    }
+
+    th {
+        background: #f8fafc;
+        color: #475569;
+    }
+
+    .status, .priority {
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: 12px;
+        background: #e2e8f0;
+    }
+
+    .empty {
+        text-align: center;
+        color: #64748b;
+        padding: 25px;
+    }
+
+    @media(max-width: 750px) {
+        .stats {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media(max-width: 450px) {
+        .stats {
+            grid-template-columns: 1fr;
+        }
+
+        .report-header h1 {
+            font-size: 22px;
+        }
+
+        .card {
+            padding: 16px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="report-container">
+
+    <div class="report-header">
+        <div>
+            <h1>Project Progress Report</h1>
+            <p class="subtitle">TaskFlow - Project Management System</p>
+        </div>
+
+        <div class="header-buttons">
+
+            {% if request.user.is_superuser or request.user.role == 'ADMIN' or request.user.role == 'PROJECT_MANAGER' %}
+                <a href="{% url 'download_project_report' project.id %}"
+                   class="download-btn">
+                    Download PDF
+                </a>
+            {% endif %}
+
+            <a href="{% url 'project_detail' project.id %}"
+               class="back-btn">
+                Back to Project
+            </a>
+
+        </div>
+    </div>
+
+    <div class="card project-info">
+        <h2>{{ project.name }}</h2>
+
+        <p><strong>Description:</strong>
+            {{ project.description|default:"No description available" }}
+        </p>
+
+        <p><strong>Project Status:</strong>
+            {{ project.get_status_display }}
+        </p>
+
+        <p><strong>Start Date:</strong>
+            {{ project.start_date|default:"Not set" }}
+        </p>
+
+        <p><strong>Due Date:</strong>
+            {{ project.due_date|default:"Not set" }}
+        </p>
+    </div>
+
+    <div class="stats">
+
+        <div class="stat-card">
+            <h3>Total Tasks</h3>
+            <h2 class="blue">{{ total_tasks }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <h3>Completed Tasks</h3>
+            <h2 class="green">{{ completed_tasks }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <h3>Pending Tasks</h3>
+            <h2 class="orange">{{ pending_tasks }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <h3>In Progress Tasks</h3>
+            <h2 class="purple">{{ in_progress_tasks }}</h2>
+        </div>
+
+    </div>
+
+    <div class="card progress-section">
+
+        <h2>Overall Project Progress</h2>
+
+        <div class="progress-info">
+            <span>Completion</span>
+            <span>{{ progress }}%</span>
+        </div>
+
+        <progress class="progress-bar"
+                  value="{{ progress }}"
+                  max="100"></progress>
+
+    </div>
+
+    <div class="card">
+
+        <h2 style="margin-bottom:20px;">Task Details</h2>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Task Name</th>
+                        <th>Assigned To</th>
+                        <th>Status</th>
+                        <th>Priority</th>
+                        <th>Due Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for task in tasks %}
+                    <tr>
+                        <td>{{ task.title }}</td>
+
+                        <td>
+                            {% if task.assigned_to %}
+                                {{ task.assigned_to.username }}
+                            {% else %}
+                                Not Assigned
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <span class="status">
+                                {{ task.get_status_display }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="priority">
+                                {{ task.get_priority_display }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ task.due_date|default:"Not set" }}
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="empty">
+                            No tasks available in this project.
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

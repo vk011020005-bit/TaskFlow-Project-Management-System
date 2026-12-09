@@ -1,0 +1,133 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Edit Task | TaskFlow{% endblock %}
+
+{% block extra_css %}
+<style>
+    .edit-task-container {
+        max-width: 700px;
+        margin: 25px auto;
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    }
+
+    .edit-task-container h1 {
+        color: #172554;
+        margin-top: 0;
+        margin-bottom: 25px;
+    }
+
+    .task-form label {
+        display: block;
+        font-weight: bold;
+        margin-bottom: 7px;
+        color: #374151;
+    }
+
+    .task-form input,
+    .task-form textarea,
+    .task-form select {
+        width: 100%;
+        padding: 11px;
+        border: 1px solid #d1d5db;
+        border-radius: 7px;
+        margin-bottom: 20px;
+        font-size: 15px;
+        box-sizing: border-box;
+    }
+
+    .task-form textarea {
+        min-height: 110px;
+        resize: vertical;
+    }
+
+    .task-form input:focus,
+    .task-form textarea:focus,
+    .task-form select:focus {
+        outline: none;
+        border-color: #2563eb;
+    }
+
+    .btn-update {
+        background: #2563eb;
+        color: white;
+        border: none;
+        padding: 12px 22px;
+        border-radius: 7px;
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 15px;
+    }
+
+    .btn-update:hover {
+        background: #1d4ed8;
+    }
+
+    .back-link {
+        display: inline-block;
+        margin-top: 20px;
+        color: #2563eb;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    @media (max-width: 600px) {
+        .edit-task-container {
+            padding: 20px;
+            margin: 10px auto;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="edit-task-container">
+
+    <h1>Edit Task</h1>
+
+    <form method="POST" class="task-form">
+        {% csrf_token %}
+
+        <label>Task Title:</label>
+        <input type="text" name="title" value="{{ task.title }}" required>
+
+        <label>Description:</label>
+        <textarea name="description" required>{{ task.description }}</textarea>
+
+        <label>Select Project:</label>
+        <select name="project" required>
+            {% for project in projects %}
+                <option value="{{ project.id }}"
+                    {% if project.id == task.project_id %}selected{% endif %}>
+                    {{ project.name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label>Due Date:</label>
+        <input type="date" name="due_date"
+               value="{{ task.due_date|date:'Y-m-d' }}" required>
+
+        <label>Status:</label>
+        <select name="status">
+            <option value="PENDING" {% if task.status == 'PENDING' %}selected{% endif %}>Pending</option>
+            <option value="IN_PROGRESS" {% if task.status == 'IN_PROGRESS' %}selected{% endif %}>In Progress</option>
+            <option value="COMPLETED" {% if task.status == 'COMPLETED' %}selected{% endif %}>Completed</option>
+        </select>
+
+        <label>Task Priority:</label>
+        <select name="priority" required>
+            <option value="HIGH" {% if task.priority == 'HIGH' %}selected{% endif %}>High</option>
+            <option value="MEDIUM" {% if task.priority == 'MEDIUM' %}selected{% endif %}>Medium</option>
+            <option value="LOW" {% if task.priority == 'LOW' %}selected{% endif %}>Low</option>
+        </select>
+
+        <button type="submit" class="btn-update">Update Task</button>
+    </form>
+
+    <a href="{% url 'task_list' %}" class="back-link">← Back to Tasks</a>
+
+</div>
+{% endblock %}

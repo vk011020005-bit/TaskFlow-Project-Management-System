@@ -1,0 +1,275 @@
+﻿
+{% extends "base.html" %}
+
+{% block title %}Tasks - TaskFlow{% endblock %}
+
+{% block extra_css %}
+<style>
+    h1 {
+        color: #1e40af;
+    }
+
+    .task-page a {
+        text-decoration: none;
+        color: #2563eb;
+        margin-right: 12px;
+    }
+
+    .task-page button {
+        padding: 9px 15px;
+        border: none;
+        border-radius: 5px;
+        background: #2563eb;
+        color: white;
+        cursor: pointer;
+        margin: 5px 3px;
+    }
+
+    .task-page button:hover {
+        background: #1d4ed8;
+    }
+
+    .task-card {
+        background: white;
+        padding: 18px;
+        margin: 18px 0;
+        border-radius: 9px;
+        border: 1px solid #e5e7eb;
+    }
+
+    .task-page input,
+    .task-page select {
+        padding: 9px;
+        margin: 5px;
+        border: 1px solid #d1d5db;
+        border-radius: 5px;
+    }
+
+    .task-page .delete-button {
+        background: #dc2626;
+    }
+
+    .task-page .delete-button:hover {
+        background: #b91c1c;
+    }
+
+    .pagination {
+        margin-top: 25px;
+        padding: 15px;
+        background: white;
+        border-radius: 8px;
+    }
+
+    .pagination strong {
+        background: #2563eb;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 5px;
+    }
+
+    @media (max-width: 600px) {
+        .task-page input,
+        .task-page select {
+            width: 95%;
+            box-sizing: border-box;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="task-page">
+
+    <h1>My Tasks</h1>
+
+    <a href="{% url 'dashboard' %}">Back to Dashboard</a>
+
+    <br><br>
+
+    {% if request.user.is_superuser or request.user.role == 'ADMIN' or request.user.role == 'PROJECT_MANAGER' %}
+        <a href="{% url 'create_task' %}">
+            <button type="button">+ Create New Task</button>
+        </a>
+    {% endif %}
+
+    <hr>
+
+    <h2>Search, Filter and Sort Tasks</h2>
+
+    <form method="GET">
+
+        <input
+            type="text"
+            name="search"
+            placeholder="Search Task by Name"
+            value="{{ search_query }}"
+        >
+
+        <select name="status">
+            <option value="">All Status</option>
+
+            <option value="PENDING"
+                {% if status_filter == 'PENDING' %}selected{% endif %}>
+                Pending
+            </option>
+
+            <option value="IN_PROGRESS"
+                {% if status_filter == 'IN_PROGRESS' %}selected{% endif %}>
+                In Progress
+            </option>
+
+            <option value="COMPLETED"
+                {% if status_filter == 'COMPLETED' %}selected{% endif %}>
+                Completed
+            </option>
+        </select>
+
+        <select name="priority">
+            <option value="">All Priorities</option>
+
+            <option value="HIGH"
+                {% if priority_filter == 'HIGH' %}selected{% endif %}>
+                High
+            </option>
+
+            <option value="MEDIUM"
+                {% if priority_filter == 'MEDIUM' %}selected{% endif %}>
+                Medium
+            </option>
+
+            <option value="LOW"
+                {% if priority_filter == 'LOW' %}selected{% endif %}>
+                Low
+            </option>
+        </select>
+
+        <select name="sort">
+            <option value="newest"
+                {% if sort_by == 'newest' %}selected{% endif %}>
+                Newest Tasks First
+            </option>
+
+            <option value="oldest"
+                {% if sort_by == 'oldest' %}selected{% endif %}>
+                Oldest Tasks First
+            </option>
+
+            <option value="due_date"
+                {% if sort_by == 'due_date' %}selected{% endif %}>
+                Due Date - Earliest First
+            </option>
+
+            <option value="priority"
+                {% if sort_by == 'priority' %}selected{% endif %}>
+                Priority - High to Low
+            </option>
+        </select>
+
+        <button type="submit">Apply</button>
+
+        <a href="{% url 'task_list' %}">Clear</a>
+
+    </form>
+
+    <hr>
+
+    <p>
+        Showing {{ page_obj.start_index }} -
+        {{ page_obj.end_index }}
+        of {{ page_obj.paginator.count }} tasks
+    </p>
+
+    {% for task in tasks %}
+
+        <div class="task-card">
+
+            <h2>{{ task.title }}</h2>
+
+            <p>{{ task.description }}</p>
+
+            <p>Project: {{ task.project.name }}</p>
+
+            <p>Assigned To: {{ task.assigned_to.username }}</p>
+
+            <p>Status: {{ task.get_status_display }}</p>
+
+            <p>
+                Priority:
+
+                {% if task.priority == 'HIGH' %}
+                    High
+                {% elif task.priority == 'MEDIUM' %}
+                    Medium
+                {% else %}
+                    Low
+                {% endif %}
+            </p>
+
+            <p>Due Date: {{ task.due_date }}</p>
+
+            <a href="{% url 'task_detail' task.id %}">
+                <button type="button">View Details</button>
+            </a>
+
+            {% if request.user.is_superuser or request.user.role == 'ADMIN' or request.user.role == 'PROJECT_MANAGER' %}
+
+                <a href="{% url 'edit_task' task.id %}">
+                    <button type="button">Edit Task</button>
+                </a>
+
+                <form method="POST" action="{% url 'delete_task' task.id %}">
+                    {% csrf_token %}
+
+                    <button type="submit" class="delete-button">
+                        Delete Task
+                    </button>
+                </form>
+
+            {% endif %}
+
+        </div>
+
+    {% empty %}
+
+        <p>No tasks found.</p>
+
+    {% endfor %}
+
+    {% if page_obj.paginator.num_pages > 1 %}
+
+        <div class="pagination">
+
+            <h3>Task Pages</h3>
+
+            {% if page_obj.has_previous %}
+                <a href="?search={{ search_query|urlencode }}&status={{ status_filter|urlencode }}&priority={{ priority_filter|urlencode }}&sort={{ sort_by|urlencode }}&page={{ page_obj.previous_page_number }}">
+                    Previous
+                </a>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+
+                {% if page_obj.number == num %}
+                    <strong>{{ num }}</strong>
+                {% else %}
+                    <a href="?search={{ search_query|urlencode }}&status={{ status_filter|urlencode }}&priority={{ priority_filter|urlencode }}&sort={{ sort_by|urlencode }}&page={{ num }}">
+                        {{ num }}
+                    </a>
+                {% endif %}
+
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+                <a href="?search={{ search_query|urlencode }}&status={{ status_filter|urlencode }}&priority={{ priority_filter|urlencode }}&sort={{ sort_by|urlencode }}&page={{ page_obj.next_page_number }}">
+                    Next
+                </a>
+            {% endif %}
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

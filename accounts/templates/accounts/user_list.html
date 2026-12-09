@@ -1,0 +1,285 @@
+﻿{% extends "base.html" %}
+
+{% block title %}User Management - TaskFlow{% endblock %}
+
+{% block extra_css %}
+<style>
+    .user-management-page {
+        max-width: 1100px;
+        margin: 20px auto;
+        color: #1e293b;
+    }
+
+    .user-management-page .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .user-management-page .header h1 {
+        font-size: 28px;
+        margin-bottom: 7px;
+    }
+
+    .user-management-page .header p {
+        color: #64748b;
+    }
+
+    .user-management-page .back-btn {
+        background: #64748b;
+        color: white;
+        padding: 11px 18px;
+        border-radius: 7px;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    .user-management-page .stats-card {
+        background: white;
+        padding: 22px;
+        border-radius: 12px;
+        margin-bottom: 22px;
+        box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+    }
+
+    .user-management-page .stats-card span {
+        color: #64748b;
+        font-size: 14px;
+    }
+
+    .user-management-page .stats-card h2 {
+        font-size: 30px;
+        margin-top: 8px;
+        color: #2563eb;
+    }
+
+    .user-management-page .user-card {
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+    }
+
+    .user-management-page .search-form {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 22px;
+    }
+
+    .user-management-page .search-form input {
+        flex: 1;
+        min-width: 0;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 7px;
+        font-size: 15px;
+    }
+
+    .user-management-page .search-form button {
+        padding: 12px 20px;
+        background: #2563eb;
+        color: white;
+        border: none;
+        border-radius: 7px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    .user-management-page .table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .user-management-page table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 720px;
+    }
+
+    .user-management-page th,
+    .user-management-page td {
+        padding: 15px 12px;
+        text-align: left;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .user-management-page th {
+        background: #f8fafc;
+        color: #475569;
+        font-size: 13px;
+    }
+
+    .user-management-page td {
+        font-size: 14px;
+    }
+
+    .user-management-page .user-profile {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .user-management-page .user-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        object-fit: cover;
+        background: #2563eb;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 16px;
+        flex-shrink: 0;
+    }
+
+    .user-management-page .role {
+        display: inline-block;
+        padding: 6px 10px;
+        background: #dbeafe;
+        color: #1d4ed8;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+    }
+
+    .user-management-page .view-btn {
+        background: #0f766e;
+        color: white;
+        text-decoration: none;
+        padding: 8px 13px;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: bold;
+        white-space: nowrap;
+    }
+
+    .user-management-page .empty {
+        text-align: center;
+        padding: 30px;
+        color: #64748b;
+    }
+
+    @media (max-width: 600px) {
+        .user-management-page .user-card {
+            padding: 15px;
+        }
+
+        .user-management-page .header h1 {
+            font-size: 23px;
+        }
+
+        .user-management-page .search-form button {
+            padding: 12px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="user-management-page">
+
+    <div class="header">
+        <div>
+            <h1>User Management</h1>
+            <p>Manage and view all registered TaskFlow users.</p>
+        </div>
+
+        <a href="{% url 'dashboard' %}" class="back-btn">
+            Back to Dashboard
+        </a>
+    </div>
+
+    <div class="stats-card">
+        <span>Total Registered Users</span>
+        <h2>{{ total_users }}</h2>
+    </div>
+
+    <div class="user-card">
+
+        <form method="GET" class="search-form">
+            <input
+                type="text"
+                name="search"
+                placeholder="Search by username, name or email..."
+                value="{{ search_query }}"
+            >
+
+            <button type="submit">Search</button>
+        </form>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Profile</th>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>{{ user.id }}</td>
+
+                        <td>
+                            <div class="user-profile">
+                                {% if user.profile_picture %}
+                                    <img
+                                        src="{{ user.profile_picture.url }}"
+                                        alt="{{ user.username }}"
+                                        class="user-avatar"
+                                    >
+                                {% else %}
+                                    <div class="user-avatar">
+                                        {{ user.username|first|upper }}
+                                    </div>
+                                {% endif %}
+
+                                <strong>{{ user.username }}</strong>
+                            </div>
+                        </td>
+
+                        <td>{{ user.get_full_name|default:"Not provided" }}</td>
+
+                        <td>{{ user.email|default:"Not provided" }}</td>
+
+                        <td>
+                            <span class="role">
+                                {{ user.get_role_display }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <a
+                                href="{% url 'user_detail' user.id %}"
+                                class="view-btn"
+                            >
+                                View Details
+                            </a>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="empty">
+                            No users found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

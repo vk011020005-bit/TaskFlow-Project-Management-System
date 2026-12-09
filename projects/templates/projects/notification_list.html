@@ -1,0 +1,286 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Notifications - TaskFlow{% endblock %}
+
+{% block extra_css %}
+<style>
+    .notification-page {
+        max-width: 950px;
+        margin: auto;
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+    }
+
+    .notification-page h1,
+    .notification-page h2 {
+        color: #263b80;
+    }
+
+    .notification-page h1 {
+        margin-bottom: 12px;
+    }
+
+    .notification-page h2 {
+        font-size: 21px;
+        margin: 25px 0 15px;
+    }
+
+    .notification-page .count {
+        color: #666;
+        margin-bottom: 20px;
+    }
+
+    .notification-page .top-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+    }
+
+    .notification-page .notification {
+        padding: 18px;
+        border: 1px solid #ddd;
+        border-radius: 9px;
+        margin-bottom: 14px;
+        background: #fff;
+    }
+
+    .notification-page .notification.unread {
+        background: #eef3ff;
+        border-left: 5px solid #263b80;
+    }
+
+    .notification-page .notification.read {
+        background: #fafafa;
+        border-left: 5px solid #aaa;
+    }
+
+    .notification-page .notification p {
+        margin-bottom: 10px;
+        color: #333;
+        line-height: 1.5;
+    }
+
+    .notification-page .notification small {
+        color: #777;
+    }
+
+    .notification-page .actions {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-top: 14px;
+    }
+
+    .notification-page .view-link {
+        color: #263b80;
+        font-weight: bold;
+        text-decoration: none;
+    }
+
+    .notification-page .view-link:hover {
+        text-decoration: underline;
+    }
+
+    .notification-page button {
+        border: none;
+        padding: 9px 14px;
+        border-radius: 6px;
+        cursor: pointer;
+        color: white;
+    }
+
+    .notification-page .delete-btn {
+        background: #dc3545;
+        font-size: 13px;
+    }
+
+    .notification-page .delete-btn:hover {
+        background: #b02a37;
+    }
+
+    .notification-page .mark-btn {
+        background: #263b80;
+        font-weight: bold;
+    }
+
+    .notification-page .mark-btn:hover {
+        background: #192b65;
+    }
+
+    .notification-page .empty {
+        padding: 25px;
+        text-align: center;
+        color: #777;
+        background: #f8f9fa;
+        border-radius: 8px;
+    }
+
+    .notification-page .status {
+        font-size: 12px;
+        font-weight: bold;
+        margin-left: 5px;
+    }
+
+    .notification-page .unread-status {
+        color: #263b80;
+    }
+
+    .notification-page .read-status {
+        color: #198754;
+    }
+
+    @media (max-width: 600px) {
+        .notification-page {
+            padding: 18px;
+        }
+
+        .notification-page h1 {
+            font-size: 24px;
+        }
+
+        .notification-page .top-actions {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="notification-page">
+
+    <h1>My Notifications</h1>
+
+    <p class="count">
+        Unread Notifications: {{ unread_count }}
+    </p>
+
+    <div class="top-actions">
+
+        <a href="{% url 'task_list' %}" class="view-link">
+            ← Back to Tasks
+        </a>
+
+        {% if unread_notifications %}
+            <form method="POST" action="{% url 'mark_all_notifications_read' %}">
+                {% csrf_token %}
+                <button type="submit" class="mark-btn">
+                    Mark All as Read
+                </button>
+            </form>
+        {% endif %}
+
+    </div>
+
+    <h2>Unread Notifications</h2>
+
+    {% for notification in unread_notifications %}
+
+        <div class="notification unread">
+
+            <p>{{ notification.message }}</p>
+
+            <small>
+                Task: {{ notification.task.title }}
+            </small>
+
+            <br>
+
+            <small>
+                {{ notification.created_at|date:"d M Y, h:i A" }}
+            </small>
+
+            <span class="status unread-status">● Unread</span>
+
+            <div class="actions">
+
+                <a class="view-link"
+                   href="{% url 'open_notification' notification.id %}">
+                    View Task →
+                </a>
+
+                <form method="POST"
+                      action="{% url 'delete_notification' notification.id %}"
+                      onsubmit="return confirm('Delete this notification?');">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="delete-btn">
+                        Delete
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    {% empty %}
+
+        <div class="empty">
+            <p>No unread notifications.</p>
+        </div>
+
+    {% endfor %}
+
+    <h2>Read Notifications</h2>
+
+    {% for notification in read_notifications %}
+
+        <div class="notification read">
+
+            <p>{{ notification.message }}</p>
+
+            <small>
+                Task: {{ notification.task.title }}
+            </small>
+
+            <br>
+
+            <small>
+                {{ notification.created_at|date:"d M Y, h:i A" }}
+            </small>
+
+            <span class="status read-status">● Read</span>
+
+            <div class="actions">
+
+                <a class="view-link"
+                   href="{% url 'open_notification' notification.id %}">
+                    View Task →
+                </a>
+
+                <form method="POST"
+                      action="{% url 'delete_notification' notification.id %}"
+                      onsubmit="return confirm('Delete this notification?');">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="delete-btn">
+                        Delete
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    {% empty %}
+
+        <div class="empty">
+            <p>No read notifications.</p>
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

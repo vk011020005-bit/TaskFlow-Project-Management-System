@@ -1,0 +1,466 @@
+﻿
+{% extends "base.html" %}
+
+{% block title %}Dashboard - TaskFlow{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-page {
+        max-width: 1400px;
+        margin: auto;
+        color: #333;
+    }
+
+    .dashboard-page .section-title {
+        margin-top: 35px;
+        margin-bottom: 20px;
+        color: #263b80;
+    }
+
+    .dashboard-page .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 20px;
+    }
+
+    .dashboard-page .card {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px #ddd;
+        border-top: 4px solid #263b80;
+    }
+
+    .dashboard-page .card h3 {
+        font-size: 15px;
+        color: #555;
+        margin-top: 0;
+    }
+
+    .dashboard-page .card h2 {
+        color: #263b80;
+        font-size: 30px;
+        margin-bottom: 0;
+    }
+
+    .dashboard-page .project-progress-section {
+        background: white;
+        padding: 25px;
+        margin-top: 30px;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px #ddd;
+    }
+
+    .dashboard-page .project-progress-section h2 {
+        color: #263b80;
+        margin-top: 0;
+    }
+
+    .dashboard-page .progress-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+    }
+
+    .dashboard-page .progress-percentage {
+        font-size: 25px;
+        font-weight: bold;
+        color: #16a34a;
+    }
+
+    .dashboard-page .progress-bar {
+        display: block;
+        width: 100%;
+        height: 18px;
+        border: none;
+        border-radius: 20px;
+        overflow: hidden;
+        background: #e5e7eb;
+    }
+
+    .dashboard-page .progress-bar::-webkit-progress-bar {
+        background: #e5e7eb;
+        border-radius: 20px;
+    }
+
+    .dashboard-page .progress-bar::-webkit-progress-value {
+        background: #16a34a;
+        border-radius: 20px;
+    }
+
+    .dashboard-page .progress-bar::-moz-progress-bar {
+        background: #16a34a;
+        border-radius: 20px;
+    }
+
+    .dashboard-page .progress-note {
+        color: #777;
+        font-size: 13px;
+        margin-bottom: 0;
+    }
+
+    .dashboard-page .reminder-section {
+        margin-top: 35px;
+    }
+
+    .dashboard-page .reminder-card {
+        background: white;
+        padding: 20px;
+        margin-bottom: 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px #ddd;
+    }
+
+    .dashboard-page .reminder-card h3 {
+        color: #263b80;
+    }
+
+    .dashboard-page .task {
+        border-bottom: 1px solid #ddd;
+        padding: 10px 0;
+    }
+
+    .dashboard-page .task:last-child {
+        border-bottom: none;
+    }
+
+    .dashboard-page .activity-section {
+        margin-top: 35px;
+    }
+
+    .dashboard-page .activity-card {
+        background: white;
+        padding: 20px;
+        margin-bottom: 15px;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px #ddd;
+        border-left: 5px solid #263b80;
+    }
+
+    .dashboard-page .activity-card p {
+        margin: 8px 0;
+    }
+
+    .dashboard-page .activity-date {
+        color: #777;
+        font-size: 13px;
+    }
+
+    .dashboard-page .buttons {
+        margin-top: 30px;
+    }
+
+    .dashboard-page .buttons button {
+        padding: 12px 20px;
+        background: #263b80;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-right: 10px;
+        margin-bottom: 10px;
+    }
+
+    .dashboard-page .buttons button:hover {
+        background: #1d2e65;
+    }
+
+    .dashboard-page .notification-button {
+        background: #0f766e;
+    }
+
+    .dashboard-page .notification-button:hover {
+        background: #115e59;
+    }
+
+    .dashboard-page .download-button {
+        background: #16a34a;
+    }
+
+    .dashboard-page .download-button:hover {
+        background: #15803d;
+    }
+
+    .dashboard-page .notification-badge {
+        display: inline-block;
+        background: #dc2626;
+        color: white;
+        padding: 3px 7px;
+        border-radius: 50%;
+        font-size: 12px;
+        font-weight: bold;
+        margin-left: 5px;
+    }
+
+    .dashboard-page .deadline-soon-card {
+        background: #fff;
+        padding: 20px;
+        margin-bottom: 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px #ddd;
+        border-left: 5px solid #f59e0b;
+    }
+
+    .dashboard-page .deadline-soon-card h3 {
+        color: #b45309;
+        margin-top: 0;
+    }
+
+    .dashboard-page .deadline-task {
+        padding: 12px 0;
+        border-bottom: 1px solid #eee;
+    }
+
+    .dashboard-page .deadline-task:last-child {
+        border-bottom: none;
+    }
+
+    .dashboard-page .deadline-label {
+        display: inline-block;
+        background: #fef3c7;
+        color: #92400e;
+        padding: 5px 9px;
+        border-radius: 5px;
+        font-size: 12px;
+        font-weight: bold;
+    }
+
+    .dashboard-page .deadline-empty {
+        color: #15803d;
+        font-weight: bold;
+    }
+
+    @media (max-width: 600px) {
+        .dashboard-page .card {
+            padding: 16px;
+        }
+
+        .dashboard-page .progress-percentage {
+            font-size: 21px;
+        }
+
+        .dashboard-page .project-progress-section {
+            padding: 18px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+
+    <h2>Welcome, {{ request.user.username }}!</h2>
+    <p>Here is your project overview.</p>
+
+    <h2 class="section-title">Project Statistics</h2>
+
+    <div class="cards">
+        <div class="card">
+            <h3>Total Projects</h3>
+            <h2>{{ total_projects }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Completed Projects</h3>
+            <h2>{{ completed_projects }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Ongoing Projects</h3>
+            <h2>{{ ongoing_projects }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Planning Projects</h3>
+            <h2>{{ planning_projects }}</h2>
+        </div>
+    </div>
+
+    <div class="project-progress-section">
+        <h2>Overall Project Progress</h2>
+
+        <div class="progress-info">
+            <span>Completed Projects</span>
+            <span class="progress-percentage">
+                {{ overall_progress }}%
+            </span>
+        </div>
+
+        <progress class="progress-bar"
+                  value="{{ overall_progress }}"
+                  max="100"
+                  aria-label="Overall project progress">
+        </progress>
+
+        <p class="progress-note">
+            {{ completed_projects }} out of {{ total_projects }} projects completed.
+        </p>
+    </div>
+
+    <h2 class="section-title">Task Statistics</h2>
+
+    <div class="cards">
+        <div class="card">
+            <h3>Total Tasks</h3>
+            <h2>{{ total_tasks }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Pending Tasks</h3>
+            <h2>{{ pending_tasks }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>In Progress Tasks</h3>
+            <h2>{{ in_progress_tasks }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Completed Tasks</h3>
+            <h2>{{ completed_tasks }}</h2>
+        </div>
+    </div>
+
+    <div class="reminder-section">
+        <h2 class="section-title">Deadline Alerts</h2>
+
+        <div class="deadline-soon-card">
+            <h3>Tasks Due Within Next 3 Days</h3>
+
+            {% for task in deadline_soon_tasks %}
+                <div class="deadline-task">
+                    <strong>{{ task.title }}</strong>
+                    <p>Due Date: {{ task.due_date }}</p>
+                    <span class="deadline-label">Deadline Approaching</span>
+                    <p>
+                        <a href="{% url 'task_detail' task.id %}">
+                            View Details
+                        </a>
+                    </p>
+                </div>
+            {% empty %}
+                <p class="deadline-empty">
+                    No tasks due within the next 3 days.
+                </p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="reminder-section">
+        <h2 class="section-title">Task Due Date Reminders</h2>
+
+        <div class="reminder-card">
+            <h3>Overdue Tasks</h3>
+
+            {% for task in overdue_tasks %}
+                <div class="task">
+                    <strong>{{ task.title }}</strong>
+                    <p>Due Date: {{ task.due_date }}</p>
+                    <p>Status: {{ task.get_status_display }}</p>
+                    <a href="{% url 'task_detail' task.id %}">View Details</a>
+                </div>
+            {% empty %}
+                <p>No overdue tasks.</p>
+            {% endfor %}
+        </div>
+
+        <div class="reminder-card">
+            <h3>Today's Tasks</h3>
+
+            {% for task in todays_tasks %}
+                <div class="task">
+                    <strong>{{ task.title }}</strong>
+                    <p>Due Date: {{ task.due_date }}</p>
+                    <a href="{% url 'task_detail' task.id %}">View Details</a>
+                </div>
+            {% empty %}
+                <p>No tasks due today.</p>
+            {% endfor %}
+        </div>
+
+        <div class="reminder-card">
+            <h3>Upcoming Tasks</h3>
+
+            {% for task in upcoming_tasks %}
+                <div class="task">
+                    <strong>{{ task.title }}</strong>
+                    <p>Due Date: {{ task.due_date }}</p>
+                    <a href="{% url 'task_detail' task.id %}">View Details</a>
+                </div>
+            {% empty %}
+                <p>No upcoming tasks.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <hr>
+
+    <div class="activity-section">
+        <h2 class="section-title">Recent Activities</h2>
+
+        {% for activity in recent_activities %}
+            <div class="activity-card">
+                <strong>{{ activity.user.username }}</strong>
+                <p>{{ activity.description }}</p>
+
+                <p>
+                    <strong>Task:</strong>
+                    <a href="{% url 'task_detail' activity.task.id %}">
+                        {{ activity.task.title }}
+                    </a>
+                </p>
+
+                <p class="activity-date">
+                    {{ activity.created_at }}
+                </p>
+            </div>
+        {% empty %}
+            <div class="activity-card">
+                <p>No recent activities available.</p>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="buttons">
+
+        {% if request.user.is_superuser or request.user.role == 'ADMIN' or request.user.role == 'PROJECT_MANAGER' %}
+            <a href="{% url 'download_dashboard_report' %}">
+                <button type="button" class="download-button">
+                    Download Dashboard PDF
+                </button>
+            </a>
+        {% endif %}
+
+        <a href="{% url 'notification_list' %}">
+            <button type="button" class="notification-button">
+                Notifications
+
+                {% if unread_notifications_count > 0 %}
+                    <span class="notification-badge">
+                        {{ unread_notifications_count }}
+                    </span>
+                {% endif %}
+            </button>
+        </a>
+
+        <a href="/projects/">
+            <button type="button">View Projects</button>
+        </a>
+
+        <a href="/projects/tasks/">
+            <button type="button">View Tasks</button>
+        </a>
+
+        {% if request.user.is_superuser or request.user.role == 'ADMIN' %}
+            <a href="{% url 'user_list' %}">
+                <button type="button">User Management</button>
+            </a>
+        {% endif %}
+
+    </div>
+
+</div>
+{% endblock %}

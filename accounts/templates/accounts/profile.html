@@ -1,0 +1,342 @@
+﻿{% extends "base.html" %}
+
+{% block title %}My Profile - TaskFlow{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-page {
+        max-width: 750px;
+        margin: auto;
+        color: #1e293b;
+    }
+
+    .profile-page .header {
+        margin-bottom: 25px;
+    }
+
+    .profile-page .header h1 {
+        font-size: 30px;
+        margin-bottom: 8px;
+    }
+
+    .profile-page .header p {
+        color: #64748b;
+    }
+
+    .profile-page .profile-card {
+        background: white;
+        padding: 35px;
+        border-radius: 16px;
+        box-shadow: 0 5px 25px rgba(0,0,0,0.06);
+    }
+
+    .profile-page .profile-top {
+        text-align: center;
+        padding-bottom: 30px;
+        border-bottom: 1px solid #e2e8f0;
+        margin-bottom: 25px;
+    }
+
+    .profile-page .avatar {
+        width: 110px;
+        height: 110px;
+        background: #2563eb;
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 36px;
+        font-weight: bold;
+        margin: 0 auto 15px;
+        object-fit: cover;
+        border: 4px solid #dbeafe;
+    }
+
+    .profile-page .profile-top h2 {
+        font-size: 24px;
+        margin-bottom: 6px;
+    }
+
+    .profile-page .profile-top p {
+        color: #64748b;
+    }
+
+    .profile-page .upload-section {
+        max-width: 420px;
+        margin: 20px auto 0;
+        padding: 20px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        text-align: center;
+    }
+
+    .profile-page .upload-section h3 {
+        margin-bottom: 12px;
+        font-size: 17px;
+    }
+
+    .profile-page .upload-section input {
+        width: 100%;
+        padding: 10px;
+        margin-bottom: 15px;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        background: white;
+    }
+
+    .profile-page .upload-btn,
+    .profile-page .remove-btn {
+        padding: 11px 20px;
+        color: white;
+        border: none;
+        border-radius: 7px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .profile-page .upload-btn {
+        background: #2563eb;
+    }
+
+    .profile-page .upload-btn:hover {
+        background: #1d4ed8;
+    }
+
+    .profile-page .remove-btn {
+        margin-top: 12px;
+        background: #dc2626;
+    }
+
+    .profile-page .remove-btn:hover {
+        background: #b91c1c;
+    }
+
+    .profile-page .messages {
+        margin-bottom: 20px;
+    }
+
+    .profile-page .message {
+        padding: 12px 15px;
+        margin-bottom: 10px;
+        border-radius: 7px;
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .profile-page .message.error {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .profile-page .details h3 {
+        margin-bottom: 20px;
+        font-size: 19px;
+    }
+
+    .profile-page .detail-row {
+        padding: 15px 0;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .profile-page .detail-row:last-child {
+        border-bottom: none;
+    }
+
+    .profile-page .detail-row span {
+        display: block;
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 7px;
+    }
+
+    .profile-page .detail-row strong {
+        font-size: 16px;
+        overflow-wrap: anywhere;
+    }
+
+    .profile-page .actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 25px;
+        flex-wrap: wrap;
+    }
+
+    .profile-page .btn {
+        display: inline-block;
+        text-decoration: none;
+        padding: 12px 20px;
+        border-radius: 8px;
+        font-weight: bold;
+        background: #2563eb;
+        color: white;
+    }
+
+    .profile-page .btn-secondary {
+        background: #64748b;
+    }
+
+    .profile-page .btn-password {
+        background: #0f766e;
+    }
+
+    .profile-page .btn:hover {
+        opacity: 0.9;
+    }
+
+    @media (max-width: 600px) {
+        .profile-page .profile-card {
+            padding: 22px;
+        }
+
+        .profile-page .header h1 {
+            font-size: 25px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="profile-page">
+
+    <div class="header">
+        <h1>My Profile</h1>
+        <p>View your TaskFlow account information.</p>
+    </div>
+
+    <div class="profile-card">
+
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="message {% if message.tags == 'error' %}error{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="profile-top">
+
+            {% if profile_user.profile_picture %}
+                <img
+                    src="{{ profile_user.profile_picture.url }}"
+                    alt="Profile Picture"
+                    class="avatar"
+                >
+            {% else %}
+                <div class="avatar">
+                    {{ profile_user.username|first|upper }}
+                </div>
+            {% endif %}
+
+            <h2>
+                {{ profile_user.get_full_name|default:profile_user.username }}
+            </h2>
+
+            <p>{{ profile_user.get_role_display }}</p>
+
+            <div class="upload-section">
+
+                <h3>Update Profile Picture</h3>
+
+                <form method="POST"
+                      action="{% url 'upload_profile_picture' %}"
+                      enctype="multipart/form-data">
+
+                    {% csrf_token %}
+
+                    <input
+                        type="file"
+                        name="profile_picture"
+                        accept="image/jpeg,image/png,image/webp"
+                        required
+                    >
+
+                    <button type="submit" class="upload-btn">
+                        Upload Picture
+                    </button>
+
+                </form>
+
+                {% if profile_user.profile_picture %}
+                    <form method="POST"
+                          action="{% url 'remove_profile_picture' %}"
+                          onsubmit="return confirm('Are you sure you want to remove your profile picture?');">
+
+                        {% csrf_token %}
+
+                        <button type="submit" class="remove-btn">
+                            Remove Profile Picture
+                        </button>
+
+                    </form>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <div class="details">
+
+            <h3>Personal Information</h3>
+
+            <div class="detail-row">
+                <span>Username</span>
+                <strong>{{ profile_user.username }}</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Email Address</span>
+                <strong>{{ profile_user.email|default:"Not provided" }}</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>First Name</span>
+                <strong>{{ profile_user.first_name|default:"Not provided" }}</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Last Name</span>
+                <strong>{{ profile_user.last_name|default:"Not provided" }}</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Account Role</span>
+                <strong>{{ profile_user.get_role_display }}</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Date Joined</span>
+                <strong>{{ profile_user.date_joined|date:"d M Y" }}</strong>
+            </div>
+
+        </div>
+
+        <div class="actions">
+
+            <a href="{% url 'edit_profile' %}" class="btn">
+                Edit Profile
+            </a>
+
+            <a href="{% url 'change_password' %}" class="btn btn-password">
+                Change Password
+            </a>
+
+            <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+                Back to Dashboard
+            </a>
+
+            <a href="{% url 'logout' %}" class="btn btn-secondary">
+                Logout
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

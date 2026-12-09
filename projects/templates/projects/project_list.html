@@ -1,0 +1,346 @@
+﻿
+{% extends "base.html" %}
+
+{% block title %}Projects - TaskFlow{% endblock %}
+
+{% block extra_css %}
+<style>
+    .project-page * {
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+    }
+
+    .project-page .container {
+        max-width: 1100px;
+        margin: auto;
+    }
+
+    .project-page h1 {
+        color: #263b80;
+    }
+
+    .project-page .top-buttons {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin: 20px 0;
+    }
+
+    .project-page button {
+        background: #263b80;
+        color: white;
+        border: none;
+        padding: 10px 16px;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    .project-page button:hover {
+        background: #18295f;
+    }
+
+    .project-page .download-button {
+        display: inline-block;
+        background: #16a34a;
+        color: white;
+        padding: 10px 16px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 14px;
+    }
+
+    .project-page .download-button:hover {
+        background: #15803d;
+    }
+
+    .project-page a {
+        text-decoration: none;
+    }
+
+    .project-page .search-box {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        margin: 20px 0;
+    }
+
+    .project-page input {
+        padding: 10px;
+        width: 250px;
+        max-width: 100%;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+    }
+
+    .project-page .project-card {
+        background: white;
+        padding: 25px;
+        margin-bottom: 20px;
+        border-radius: 12px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+    }
+
+    .project-page .project-card h2 {
+        color: #263b80;
+        margin-top: 0;
+    }
+
+    .project-page .progress-section {
+        margin: 22px 0;
+    }
+
+    .project-page .progress-header {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 10px;
+        font-weight: bold;
+    }
+
+    .project-page .progress-bar {
+        display: block;
+        width: 100%;
+        height: 14px;
+        border: none;
+        border-radius: 20px;
+        overflow: hidden;
+        background: #e5e7eb;
+    }
+
+    .project-page .progress-bar::-webkit-progress-bar {
+        background: #e5e7eb;
+        border-radius: 20px;
+    }
+
+    .project-page .progress-bar::-webkit-progress-value {
+        background: #16a34a;
+        border-radius: 20px;
+        transition: width 0.3s ease;
+    }
+
+    .project-page .progress-bar::-moz-progress-bar {
+        background: #16a34a;
+        border-radius: 20px;
+    }
+
+    .project-page .stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin: 20px 0;
+    }
+
+    .project-page .stat-box {
+        background: #f4f6f9;
+        padding: 15px;
+        border-radius: 8px;
+        text-align: center;
+    }
+
+    .project-page .stat-box h3 {
+        margin: 0 0 8px;
+        color: #263b80;
+        font-size: 23px;
+    }
+
+    .project-page .stat-box p {
+        margin: 0;
+        color: #666;
+        font-size: 13px;
+    }
+
+    .project-page .project-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 20px;
+    }
+
+    .project-page .edit-button {
+        background: #d97706;
+    }
+
+    .project-page .delete-button {
+        background: #dc2626;
+    }
+
+    .project-page .empty {
+        background: white;
+        padding: 30px;
+        text-align: center;
+        border-radius: 10px;
+    }
+
+    @media (max-width: 650px) {
+        .project-page .stats {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .project-page input {
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .project-page .project-card {
+            padding: 18px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="project-page">
+
+    <div class="container">
+
+        <h1>My Projects</h1>
+
+        <div class="top-buttons">
+
+            {% if request.user.is_superuser or request.user.role == 'ADMIN' or request.user.role == 'PROJECT_MANAGER' %}
+
+                <a href="{% url 'create_project' %}">
+                    <button type="button">+ Create New Project</button>
+                </a>
+
+                <a href="{% url 'download_all_projects_report' %}"
+                   class="download-button">
+                    Download All Projects PDF
+                </a>
+
+            {% endif %}
+
+        </div>
+
+        <div class="search-box">
+
+            <h2>Search Projects</h2>
+
+            <form method="GET">
+
+                <input
+                    type="text"
+                    name="search"
+                    placeholder="Search Project by Name"
+                    value="{{ search_query }}"
+                >
+
+                <button type="submit">Search</button>
+
+                <a href="{% url 'project_list' %}">
+                    <button type="button">Clear</button>
+                </a>
+
+            </form>
+
+        </div>
+
+        {% for project in projects %}
+
+            <div class="project-card">
+
+                <h2>{{ project.name }}</h2>
+
+                <p>{{ project.description }}</p>
+
+                <p>
+                    <strong>Start Date:</strong>
+                    {{ project.start_date }}
+                </p>
+
+                <p>
+                    <strong>Due Date:</strong>
+                    {{ project.due_date }}
+                </p>
+
+                <p>
+                    <strong>Status:</strong>
+                    {{ project.get_status_display }}
+                </p>
+
+                <p>
+                    <strong>Created By:</strong>
+                    {{ project.created_by.username }}
+                </p>
+
+                <div class="progress-section">
+
+                    <div class="progress-header">
+                        <span>Project Progress</span>
+                        <span>{{ project.progress }}%</span>
+                    </div>
+
+                    <progress
+                        class="progress-bar"
+                        value="{{ project.progress }}"
+                        max="100"
+                        aria-label="Project progress">
+                    </progress>
+
+                </div>
+
+                <div class="stats">
+
+                    <div class="stat-box">
+                        <h3>{{ project.total_tasks }}</h3>
+                        <p>Total Tasks</p>
+                    </div>
+
+                    <div class="stat-box">
+                        <h3>{{ project.completed_tasks }}</h3>
+                        <p>Completed</p>
+                    </div>
+
+                    <div class="stat-box">
+                        <h3>{{ project.pending_tasks }}</h3>
+                        <p>Pending</p>
+                    </div>
+
+                    <div class="stat-box">
+                        <h3>{{ project.in_progress_tasks }}</h3>
+                        <p>In Progress</p>
+                    </div>
+
+                </div>
+
+                <div class="project-actions">
+
+                    <a href="{% url 'project_detail' project.id %}">
+                        <button type="button">View Details</button>
+                    </a>
+
+                    {% if request.user.is_superuser or request.user.role == 'ADMIN' or request.user.role == 'PROJECT_MANAGER' %}
+
+                        <a href="{% url 'edit_project' project.id %}">
+                            <button type="button" class="edit-button">
+                                Edit Project
+                            </button>
+                        </a>
+
+                        <a href="{% url 'delete_project' project.id %}">
+                            <button type="button" class="delete-button">
+                                Delete Project
+                            </button>
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="empty">
+                <h3>No Projects Found</h3>
+                <p>No projects are currently available.</p>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

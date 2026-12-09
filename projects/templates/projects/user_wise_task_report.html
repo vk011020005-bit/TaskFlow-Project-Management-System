@@ -1,0 +1,166 @@
+﻿{% extends "base.html" %}
+
+{% block title %}User Wise Task Report | TaskFlow{% endblock %}
+
+{% block extra_css %}
+<style>
+    .report-container {
+        max-width: 1200px;
+        margin: auto;
+    }
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    h1 {
+        color: #263b80;
+        margin: 0 0 8px;
+    }
+
+    .subtitle {
+        color: #64748b;
+        margin: 0;
+    }
+
+    .back-btn {
+        background: #263b80;
+        color: white;
+        padding: 11px 18px;
+        text-decoration: none;
+        border-radius: 6px;
+        display: inline-block;
+    }
+
+    .back-btn:hover {
+        background: #1e306b;
+    }
+
+    .summary {
+        background: white;
+        padding: 22px;
+        border-radius: 10px;
+        margin-bottom: 22px;
+        box-shadow: 0 2px 8px #00000010;
+    }
+
+    .summary h2 {
+        margin: 0;
+        color: #263b80;
+    }
+
+    .summary p {
+        color: #64748b;
+        margin-bottom: 0;
+    }
+
+    .table-container {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        overflow-x: auto;
+        box-shadow: 0 2px 8px #00000010;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 750px;
+    }
+
+    th, td {
+        padding: 14px;
+        text-align: left;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    th {
+        background: #263b80;
+        color: white;
+    }
+
+    tr:hover {
+        background: #f8fafc;
+    }
+
+    .progress-value {
+        color: #15803d;
+        font-weight: bold;
+    }
+
+    .empty {
+        text-align: center;
+        padding: 25px;
+        color: #64748b;
+    }
+
+    @media (max-width: 600px) {
+        .table-container {
+            padding: 12px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="report-container">
+
+    <div class="header">
+        <div>
+            <h1>User-wise Task Report</h1>
+            <p class="subtitle">TaskFlow - Team Performance Overview</p>
+        </div>
+
+        <a href="{% url 'dashboard' %}" class="back-btn">
+            Back to Dashboard
+        </a>
+    </div>
+
+    <div class="summary">
+        <h2>Total Active Users: {{ total_users }}</h2>
+        <p>Task completion details of every active user.</p>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Total Tasks</th>
+                    <th>Completed</th>
+                    <th>Pending</th>
+                    <th>In Progress</th>
+                    <th>Progress</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for report in user_reports %}
+                <tr>
+                    <td>{{ report.user.username }}</td>
+                    <td>{{ report.total_tasks }}</td>
+                    <td>{{ report.completed_tasks }}</td>
+                    <td>{{ report.pending_tasks }}</td>
+                    <td>{{ report.in_progress_tasks }}</td>
+                    <td class="progress-value">
+                        {{ report.progress }}%
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="empty">
+                        No active users found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+{% endblock %}

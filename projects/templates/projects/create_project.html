@@ -1,0 +1,123 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Create Project | TaskFlow{% endblock %}
+
+{% block extra_css %}
+<style>
+    .create-project-container {
+        max-width: 650px;
+        margin: 35px auto;
+        padding: 30px;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+    }
+
+    .create-project-container h1 {
+        color: #172554;
+        margin-top: 0;
+        margin-bottom: 25px;
+    }
+
+    .project-form label {
+        display: block;
+        margin-bottom: 7px;
+        color: #374151;
+        font-weight: bold;
+    }
+
+    .project-form input,
+    .project-form textarea,
+    .project-form select {
+        width: 100%;
+        padding: 11px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        margin-bottom: 18px;
+        font-size: 15px;
+        box-sizing: border-box;
+    }
+
+    .project-form textarea {
+        min-height: 110px;
+        resize: vertical;
+    }
+
+    .project-form input:focus,
+    .project-form textarea:focus,
+    .project-form select:focus {
+        outline: none;
+        border-color: #2563eb;
+    }
+
+    .project-form button,
+    .back-link {
+        display: inline-block;
+        padding: 11px 20px;
+        border: none;
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 14px;
+        cursor: pointer;
+    }
+
+    .project-form button {
+        background: #2563eb;
+        color: white;
+    }
+
+    .project-form button:hover {
+        background: #1d4ed8;
+    }
+
+    .back-link {
+        background: #6b7280;
+        color: white;
+        margin-left: 8px;
+    }
+
+    @media (max-width: 600px) {
+        .create-project-container {
+            padding: 20px;
+            margin: 15px auto;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="create-project-container">
+
+    <h1>Create New Project</h1>
+
+    <form method="POST" class="project-form">
+        {% csrf_token %}
+
+        <label>Project Name:</label>
+        <input type="text" name="name" required>
+
+        <label>Description:</label>
+        <textarea name="description" required></textarea>
+
+        <label>Start Date:</label>
+        <input type="date" name="start_date" required>
+
+        <label>Due Date:</label>
+        <input type="date" name="due_date" required>
+
+        <label>Status:</label>
+        <select name="status" required>
+            <option value="PLANNING">Planning</option>
+            <option value="IN_PROGRESS">In Progress</option>
+            <option value="COMPLETED">Completed</option>
+        </select>
+
+        <button type="submit">Create Project</button>
+
+        <a href="{% url 'project_list' %}" class="back-link">
+            Back to Projects
+        </a>
+    </form>
+
+</div>
+{% endblock %}
