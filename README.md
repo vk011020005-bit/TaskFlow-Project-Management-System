@@ -48,5 +48,8 @@ A web-based Project and Task Management System developed using **Python and Djan
 git clone https://github.com/vk011020005-bit/TaskFlow-Project-Management-System.git
 cd TaskFlow-Project-Management-System
 
+## Screenshots
 
+### Dashboard
+![TaskFlow Dashboard](screenshots/dashboard.png)
 
